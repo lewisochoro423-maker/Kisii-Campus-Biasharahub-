@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - BiasharaHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 flex items-center justify-center min-h-screen px-4">
+
+    <div class="bg-slate-900 p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-800">
+        
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-black text-emerald-400 tracking-wide">BIASHARAHUB</h1>
+            <p id="auth-subtitle" class="text-slate-400 mt-2 text-sm">Access your local digital marketplace</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 mb-6">
+            <button type="button" id="tab-login" onclick="toggleAuth(false)" 
+                class="py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow">
+                Login
+            </button>
+            <button type="button" id="tab-register" onclick="toggleAuth(true)" 
+                class="py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white">
+                Create Account
+            </button>
+        </div>
+
+        <form id="login-form" action="/auth/login" method="POST" class="space-y-5">
+            <div>
+                <label for="login-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Phone Number</label>
+                <input type="tel" id="login-phone" name="phone" placeholder="e.g. 0712345678" required 
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
+            </div>
+            <div>
+                <label for="login-password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Password</label>
+                <input type="password" id="login-password" name="password" placeholder="••••••••" required 
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
+            </div>
+            
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 rounded-xl transition transform active:scale-95 shadow-lg shadow-emerald-500/20">
+                Proceed to Market
+            </button>
+        </form>
+
+        <form id="register-form" action="/auth/register" method="POST" class="space-y-5 hidden">
+            <div>
+                <label for="reg-name" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Full Name</label>
+                <input type="text" id="reg-name" name="name" placeholder="John Doe" 
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
+            </div>
+            <div>
+                <label for="reg-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">M-Pesa Registered Phone</label>
+                <input type="tel" id="reg-phone" name="phone" placeholder="e.g. 0712345678" 
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
+            </div>
+            <div>
+                <label for="reg-password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Create Password</label>
+                <input type="password" id="reg-password" name="password" placeholder="••••••••" minlength="8"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
+            </div>
+            
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 rounded-xl transition transform active:scale-95 shadow-lg shadow-emerald-500/20">
+                Register &amp; Open Store
+            </button>
+        </form>
+
+    </div>
+
+    <script>
+        function toggleAuth(showRegister) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const subtitle = document.getElementById('auth-subtitle');
+            
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            
+            if (showRegister) {
+                // Show Register Form
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                subtitle.innerText = "Join thousands of local businesses & freelancers";
+                
+                // Adjust Active Tab Colors
+                tabRegister.className = "py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
+                tabLogin.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
+                
+                // Set HTML5 field requirements dynamically
+                registerForm.querySelectorAll('input').forEach(input => input.required = true);
+                loginForm.querySelectorAll('input').forEach(input => input.required = false);
+            } else {
+                // Show Login Form
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                subtitle.innerText = "Access your local digital marketplace";
+                
+                // Adjust Active Tab Colors
+                tabLogin.className = "py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
+                tabRegister.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
+                
+                // Set HTML5 field requirements dynamically
+                loginForm.querySelectorAll('input').forEach(input => input.required = true);
+                registerForm.querySelectorAll('input').forEach(input => input.required = false);
+            }
+        }
+    </script>
+</body>
+</html>
+
