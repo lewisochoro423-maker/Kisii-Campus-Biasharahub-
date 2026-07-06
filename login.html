@@ -3,151 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome - BiasharaHub</title>
+    <title>Login - KISII CAMPUS BIASHARAHUB</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 flex items-center justify-center min-h-screen px-4">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col justify-between font-sans antialiased p-4 relative">
 
-    <div class="bg-slate-900 p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-800">
-        
-        <div class="text-center mb-6">
-            <h1 class="text-3xl font-black text-emerald-400 tracking-wide">BIASHARAHUB</h1>
-            <p id="auth-subtitle" class="text-slate-400 mt-2 text-sm">Access your local digital marketplace</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 mb-6">
-            <button type="button" id="tab-login" onclick="toggleAuth(false)" 
-                class="py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow">
-                Login
-            </button>
-            <button type="button" id="tab-register" onclick="toggleAuth(true)" 
-                class="py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white">
-                Create Account
-            </button>
-        </div>
-
-        <form id="login-form" class="space-y-5">
-            <div>
-                <label for="login-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Phone Number</label>
-                <input type="tel" id="login-phone" name="phone" placeholder="e.g. 0712345678" required 
-                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
-            </div>
-            <div>
-                <label for="login-password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Password</label>
-                <input type="password" id="login-password" name="password" placeholder="••••••••" required 
-                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
-            </div>
-            
-            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 rounded-xl transition transform active:scale-95 shadow-lg shadow-emerald-500/20">
-                Proceed to Market
-            </button>
-        </form>
-
-        <form id="register-form" class="space-y-5 hidden">
-            <div>
-                <label for="reg-name" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Full Name</label>
-                <input type="text" id="reg-name" name="name" placeholder="John Doe" 
-                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
-            </div>
-            <div>
-                <label for="reg-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">M-Pesa &amp; WhatsApp Registered Phone</label>
-                <input type="tel" id="reg-phone" name="phone" placeholder="e.g. 0712345678" 
-                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
-                <span class="text-[10px] text-slate-500 block mt-1">Must be active on both services for payments and buyer routing.</span>
-            </div>
-            <div>
-                <label for="reg-password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Create Password</label>
-                <input type="password" id="reg-password" name="password" placeholder="••••••••" minlength="8"
-                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
-            </div>
-            
-            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 rounded-xl transition transform active:scale-95 shadow-lg shadow-emerald-500/20">
-                Register &amp; Open Store
-            </button>
-        </form>
-
+    <div class="max-w-md mx-auto w-full pt-4">
+        <a href="/market.html" class="inline-flex items-center gap-2 text-xs font-extrabold text-black hover:text-yellow-600 transition">
+            <span>&larr;</span> Back to Marketplace Feed
+        </a>
     </div>
 
+    <main class="max-w-md mx-auto w-full my-auto py-8">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+            
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-yellow-400 border border-slate-900 flex items-center justify-center text-black font-black text-2xl shadow">B</div>
+                <h1 class="font-black text-lg sm:text-xl text-black tracking-wide leading-tight">KISII CAMPUS <span class="bg-yellow-400 px-1.5 py-0.5 rounded border border-slate-900 inline-block">BIASHARAHUB</span></h1>
+                <p class="text-xs font-bold text-slate-600">Connect with sellers and buyers around Kisii Campus</p>
+            </div>
+
+            <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                <button type="button" id="tab-login" onclick="switchTab('login')" class="py-2 text-xs font-black rounded-lg transition bg-yellow-400 text-black border border-slate-900 shadow-sm">
+                    Sign In
+                </button>
+                <button type="button" id="tab-register" onclick="switchTab('register')" class="py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-black">
+                    Create Account
+                </button>
+            </div>
+
+            <form id="form-login" action="/auth/login" method="POST" class="space-y-4">
+                <div>
+                    <label for="login-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">WhatsApp Phone Number</label>
+                    <input type="tel" id="login-phone" name="phone" placeholder="e.g. 0710403679" required 
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-black text-sm focus:outline-none focus:border-yellow-500 transition">
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+                    <input type="password" id="login-password" name="password" placeholder="••••••••" required 
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-black text-sm focus:outline-none focus:border-yellow-500 transition">
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-600">
+                        <input type="checkbox" class="rounded border-slate-300 text-yellow-500 focus:ring-yellow-400">
+                        Remember me
+                    </label>
+                    <button type="button" onclick="openResetModal()" class="font-bold text-black hover:text-yellow-600 hover:underline">Forgot Password?</button>
+                </div>
+
+                <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-black py-3.5 rounded-xl transition shadow border border-slate-900 active:scale-95 text-sm">
+                    Login to Portal &rarr;
+                </button>
+            </form>
+
+            <form id="form-register" action="/auth/register" method="POST" class="space-y-4 hidden">
+                <div>
+                    <label for="reg-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name or Alias</label>
+                    <input type="text" id="reg-name" name="name" placeholder="e.g. Lewis" required 
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-black text-sm focus:outline-none focus:border-yellow-500 transition">
+                </div>
+
+                <div>
+                    <label for="reg-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Active WhatsApp Number</label>
+                    <input type="tel" id="reg-phone" name="phone" placeholder="e.g. 0710403679" required 
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-black text-sm focus:outline-none focus:border-yellow-500 transition">
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Create Password</label>
+                    <input type="password" id="reg-password" name="password" placeholder="Minimum 6 characters" required minlength="6" 
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-black text-sm focus:outline-none focus:border-yellow-500 transition">
+                </div>
+
+                <p class="text-[11px] text-slate-500 leading-normal">
+                    By registering, you agree to connect responsibly with campus members.
+                </p>
+
+                <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-black py-3.5 rounded-xl transition shadow border border-slate-900 active:scale-95 text-sm">
+                    Create Campus Account &rarr;
+                </button>
+            </form>
+
+        </div>
+    </main>
+
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-900 rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-2xl relative space-y-5 animate-fade-in">
+            
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="font-black text-base text-black flex items-center gap-2">
+                    <span>🔑</span> Reset Password
+                </h3>
+                <button onclick="closeResetModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-black hover:text-yellow-400 text-slate-700 font-bold flex items-center justify-center transition border border-slate-300">✕</button>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Enter your registered WhatsApp phone number and set up your new account password below.
+            </p>
+
+            <form id="form-reset" onsubmit="handlePasswordReset(event)" class="space-y-4">
+                <div>
+                    <label for="reset-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">WhatsApp Phone Number</label>
+                    <input type="tel" id="reset-phone" placeholder="e.g. 0710403679" required 
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-black text-sm focus:outline-none focus:border-yellow-500 transition">
+                </div>
+
+                <div>
+                    <label for="reset-new-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">New Password</label>
+                    <input type="password" id="reset-new-password" placeholder="Minimum 6 characters" required minlength="6" 
+                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-black text-sm focus:outline-none focus:border-yellow-500 transition">
+                </div>
+
+                <div id="reset-feedback" class="hidden text-xs font-bold p-3 rounded-xl text-center border"></div>
+
+                <button type="submit" id="reset-btn" class="w-full bg-black hover:bg-slate-800 text-yellow-400 font-black py-3 rounded-xl transition shadow border border-black active:scale-95 text-sm flex justify-center items-center gap-2">
+                    <span>Update Password</span> &rarr;
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="text-center space-y-1 py-4">
+        <p class="text-slate-600 text-xs font-medium">Created by: <span class="bg-yellow-400 px-1.5 py-0.5 rounded text-black font-bold border border-slate-900">Lewis</span></p>
+        <p class="text-[11px] text-slate-400">&copy; 2026 Kisii Campus BiasharaHub</p>
+    </footer>
+
     <script>
-        function toggleAuth(showRegister) {
-            const loginForm = document.getElementById('login-form');
-            const registerForm = document.getElementById('register-form');
-            const subtitle = document.getElementById('auth-subtitle');
-            
-            const tabLogin = document.getElementById('tab-login');
-            const tabRegister = document.getElementById('tab-register');
-            
-            if (showRegister) {
-                loginForm.classList.add('hidden');
-                registerForm.classList.remove('hidden');
-                subtitle.innerText = "Join thousands of local businesses & freelancers";
-                
-                tabRegister.className = "py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
-                tabLogin.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
-                
-                registerForm.querySelectorAll('input').forEach(input => input.required = true);
-                loginForm.querySelectorAll('input').forEach(input => input.required = false);
-            } else {
-                registerForm.classList.add('hidden');
+        function switchTab(mode) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const loginTab = document.getElementById('tab-login');
+            const regTab = document.getElementById('tab-register');
+
+            if (mode === 'login') {
                 loginForm.classList.remove('hidden');
-                subtitle.innerText = "Access your local digital marketplace";
+                regForm.classList.add('hidden');
                 
-                tabLogin.className = "py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
-                tabRegister.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
+                loginTab.className = "py-2 text-xs font-black rounded-lg transition bg-yellow-400 text-black border border-slate-900 shadow-sm";
+                regTab.className = "py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-black";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
                 
-                loginForm.querySelectorAll('input').forEach(input => input.required = true);
-                registerForm.querySelectorAll('input').forEach(input => input.required = false);
+                regTab.className = "py-2 text-xs font-black rounded-lg transition bg-yellow-400 text-black border border-slate-900 shadow-sm";
+                loginTab.className = "py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-black";
             }
         }
 
-        // Handle Login Submission via JavaScript Fetch API
-        document.getElementById('login-form').addEventListener('submit', async function(e) {
+        // FORGOT PASSWORD MODAL CONTROLLERS
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+            document.getElementById('reset-feedback').classList.add('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+            document.getElementById('form-reset').reset();
+        }
+
+        async function handlePasswordReset(e) {
             e.preventDefault();
-            const formData = new URLSearchParams(new FormData(this));
+            const phone = document.getElementById('reset-phone').value.trim();
+            const newPassword = document.getElementById('reset-new-password').value;
+            const feedbackEl = document.getElementById('reset-feedback');
+            const btn = document.getElementById('reset-btn');
+
+            btn.disabled = true;
+            btn.innerHTML = `Updating...`;
 
             try {
-                const response = await fetch('/auth/login', {
+                const response = await fetch('/auth/reset-password', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: formData
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, newPassword })
                 });
 
-                if (response.ok) {
-                    window.location.href = '/market';
+                const data = await response.json();
+
+                feedbackEl.classList.remove('hidden');
+                if (response.ok && data.success) {
+                    feedbackEl.className = "text-xs font-bold p-3 rounded-xl text-center border bg-green-50 text-green-800 border-green-300";
+                    feedbackEl.innerText = data.message || "Password updated! You can now sign in.";
+                    setTimeout(() => {
+                        closeResetModal();
+                    }, 2000);
                 } else {
-                    const text = await response.text();
-                    alert(text || "Invalid phone number or password. Please try again.");
+                    feedbackEl.className = "text-xs font-bold p-3 rounded-xl text-center border bg-red-50 text-red-800 border-red-300";
+                    feedbackEl.innerText = data.message || "Could not reset password. Please verify your phone number.";
                 }
-            } catch (error) {
-                console.error('Error during login:', error);
-                alert("Network error. Please try again later.");
+            } catch (err) {
+                feedbackEl.classList.remove('hidden');
+                feedbackEl.className = "text-xs font-bold p-3 rounded-xl text-center border bg-red-50 text-red-800 border-red-300";
+                feedbackEl.innerText = "Network error. Please try again later.";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Update Password</span> &rarr;`;
             }
-        });
-
-        // Handle Register Submission via JavaScript Fetch API
-        document.getElementById('register-form').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const formData = new URLSearchParams(new FormData(this));
-
-            try {
-                const response = await fetch('/auth/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: formData
-                });
-
-                if (response.ok) {
-                    alert("Registration successful! Redirecting to market...");
-                    window.location.href = '/market';
-                } else {
-                    const text = await response.text();
-                    alert(text || "Phone number already registered or input data is invalid.");
-                }
-            } catch (error) {
-                console.error('Error during registration:', error);
-                alert("Network error. Please try again later.");
-            }
-        });
+        }
     </script>
 </body>
 </html>

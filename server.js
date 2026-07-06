@@ -1,5 +1,9 @@
+// ==========================================
+// 1. DNS OVERRIDE (Must run before Mongoose)
+// ==========================================
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 const express = require('express');
 const mongoose = require('mongoose');
 const session = require('express-session');
@@ -13,7 +17,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ==========================================
-// 1. DATABASE CONNECTION
+// 2. DATABASE CONNECTION
 // ==========================================
 const MONGO_URI = process.env.MONGO_URL || "mongodb+srv://lewisochoro423_db_user:lewis10278@campusmarketcluster.xrxnsct.mongodb.net/biasharahub?appName=CampusmarketCluster";
 
@@ -22,7 +26,7 @@ mongoose.connect(MONGO_URI)
   .catch(err => console.error('❌ MongoDB connection error:', err));
 
 // ==========================================
-// 2. MONGOOSE SCHEMAS & MODELS
+// 3. MONGOOSE SCHEMAS & MODELS
 // ==========================================
 const UserSchema = new mongoose.Schema({
     name: { type: String, required: true },
@@ -46,7 +50,7 @@ const ListingSchema = new mongoose.Schema({
 const Listing = mongoose.model('Listing', ListingSchema);
 
 // ==========================================
-// 3. MIDDLEWARE & FOLDER SETUP
+// 4. MIDDLEWARE & FOLDER SETUP
 // ==========================================
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -57,8 +61,7 @@ app.use(session({
     saveUninitialized: false
 }));
 
-// ONLY expose the 'public' folder. 
-// Do NOT expose the root directory directly so HTML files are guarded.
+// ONLY expose the 'public' folder for static assets like CSS/JS
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Uploads handled separately
@@ -75,37 +78,43 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage: storage });
 
-// Auth Middleware
+// Security Gatekeeper
 const requireAuth = async (req, res, next) => {
-    if (!req.session.user) return res.redirect('/login');
+    if (!req.session.user) return res.redirect('/login.html');
     try {
         const user = await User.findById(req.session.user.id);
         if (!user || user.activeSessionId !== req.session.user.sessionId) {
             req.session.destroy();
-            return res.redirect('/login');
+            return res.redirect('/login.html');
         }
         next();
     } catch (err) {
-        res.redirect('/login');
+        res.redirect('/login.html');
     }
 };
 
 // ==========================================
-// 4. FRONTEND PAGE ROUTES
+// 5. FRONTEND PAGE ROUTES
 // ==========================================
 
 // Force root to redirect to login
 app.get('/', (req, res) => {
-    res.redirect('/login');
+    if (req.session && req.session.user) return res.redirect('/market.html');
+    res.redirect('/login.html');
 });
 
 // Serve Login Page explicitly
 app.get('/login', (req, res) => {
-    if (req.session.user) return res.redirect('/market');
+    if (req.session && req.session.user) return res.redirect('/market.html');
     res.sendFile(path.join(__dirname, 'login.html'));
 });
 
-// Protected Market Routes (Handles both clean URL and explicit filename)
+app.get('/login.html', (req, res) => {
+    if (req.session && req.session.user) return res.redirect('/market.html');
+    res.sendFile(path.join(__dirname, 'login.html'));
+});
+
+// Protected Market Routes
 app.get('/market', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'market.html'));
 });
@@ -115,22 +124,25 @@ app.get('/market.html', requireAuth, (req, res) => {
 });
 
 // ==========================================
-// 5. AUTHENTICATION API ROUTES (Compatible with JS Fetch)
+// 6. AUTHENTICATION API ROUTES 
 // ==========================================
 app.post('/auth/register', async (req, res) => {
     try {
         const { name, phone, password } = req.body;
         
-        // Check if phone already exists
         const existingUser = await User.findOne({ phone });
         if (existingUser) {
-            return res.status(400).send("Phone number already registered. Please log in.");
+            return res.status(400).send(`
+                <div style="text-align:center; padding:50px; font-family:sans-serif;">
+                    <h2>Phone number already registered.</h2>
+                    <a href="/login.html">Go Back to Login</a>
+                </div>
+            `);
         }
 
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
         
-        // Generate a unique session ID for single-device locking
         const sessionId = crypto.randomBytes(16).toString('hex');
 
         const newUser = await User.create({ 
@@ -140,7 +152,6 @@ app.post('/auth/register', async (req, res) => {
             activeSessionId: sessionId
         });
         
-        // Setup user session
         req.session.user = { 
             id: newUser._id, 
             phone: newUser.phone, 
@@ -148,7 +159,7 @@ app.post('/auth/register', async (req, res) => {
             sessionId: sessionId 
         };
         
-        return res.status(200).send("Registration successful");
+        return res.redirect('/market.html');
     } catch (err) {
         console.error(err);
         return res.status(500).send("Server error during registration.");
@@ -161,20 +172,28 @@ app.post('/auth/login', async (req, res) => {
         
         const user = await User.findOne({ phone });
         if (!user) {
-            return res.status(401).send("No account found with this phone number.");
+            return res.status(401).send(`
+                <div style="text-align:center; padding:50px; font-family:sans-serif;">
+                    <h2>No account found with this number.</h2>
+                    <a href="/login.html">Go Back to Login</a>
+                </div>
+            `);
         }
         
         const validPass = await bcrypt.compare(password, user.password);
         if (!validPass) {
-            return res.status(401).send("Incorrect password.");
+            return res.status(401).send(`
+                <div style="text-align:center; padding:50px; font-family:sans-serif;">
+                    <h2>Incorrect password.</h2>
+                    <a href="/login.html">Try Again</a>
+                </div>
+            `);
         }
         
-        // Generate a fresh session ID and overwrite it in MongoDB
         const sessionId = crypto.randomBytes(16).toString('hex');
         user.activeSessionId = sessionId;
         await user.save();
         
-        // Setup session
         req.session.user = { 
             id: user._id, 
             phone: user.phone, 
@@ -182,7 +201,7 @@ app.post('/auth/login', async (req, res) => {
             sessionId: sessionId
         };
         
-        return res.status(200).send("Login successful");
+        return res.redirect('/market.html');
     } catch (err) {
         console.error(err);
         return res.status(500).send("Server error during login.");
@@ -190,7 +209,7 @@ app.post('/auth/login', async (req, res) => {
 });
 
 app.get('/auth/logout', async (req, res) => {
-    if (req.session.user) {
+    if (req.session && req.session.user) {
         try {
             await User.findByIdAndUpdate(req.session.user.id, { activeSessionId: '' });
         } catch (err) {
@@ -198,11 +217,11 @@ app.get('/auth/logout', async (req, res) => {
         }
     }
     req.session.destroy();
-    res.redirect('/login');
+    res.redirect('/login.html');
 });
 
 // ==========================================
-// 6. LISTING (MARKETPLACE) API ROUTES
+// 7. LISTING (MARKETPLACE) API ROUTES
 // ==========================================
 app.post('/listings/create', requireAuth, upload.single('photo'), async (req, res) => {
     try {
@@ -223,7 +242,7 @@ app.post('/listings/create', requireAuth, upload.single('photo'), async (req, re
             imagePath: `/uploads/${req.file.filename}`
         });
 
-        res.redirect('/market');
+        res.redirect('/market.html');
     } catch (err) {
         console.error("Upload error:", err);
         res.status(500).send("Error creating listing.");
@@ -262,7 +281,7 @@ app.delete('/listings/delete/:id', requireAuth, async (req, res) => {
 });
 
 // ==========================================
-// 7. SERVER INITIALIZATION
+// 8. SERVER INITIALIZATION
 // ==========================================
 app.listen(PORT, () => {
     console.log(`🚀 BiasharaHub Server running online at port ${PORT}`);
