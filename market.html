@@ -1,36 +1,174 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KISII CAMPUS BiasharaHub - Local Marketplace</title>
-    <!-- Tailwind CSS for rapid, responsive styling -->
+    <title>KISII CAMPUS BIASHARAHUB - Local Marketplace</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* CSS to hide horizontal scrollbars while keeping touch/trackpad scrolling functional */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans overflow-y-auto">
+<body class="bg-slate-950
+text-slate-100 min-h-screen flex flex-col font-sans antialiased overflow-x-hidden">
 
-    <!-- TOP NAVBAR -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 px-4 py-4 shadow-md">
-        <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <h1 class="text-2xl font-black text-emerald-400 tracking-wide">BIASHARAHUB</h1>
-            <!-- Logout Button routes to server destruction of session -->
-            <a href="/auth/logout" class="bg-slate-800 hover:bg-rose-950/40 hover:text-rose-400 text-slate-300 px-4 py-2 rounded-xl text-sm font-bold border border-slate-700 transition">
-                Log Out
-            </a>
+    <!-- 1. FIXED TOP HEADER: FAR LEFT SIDEBAR TRIGGER & FAR RIGHT SEARCH BAR -->
+    <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-40 px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            
+            <!-- FAR LEFT: 3 Dashes Sidebar Trigger + Branding -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleNavDrawer(true)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition active:scale-95 shadow-inner shrink-0" title="Open Navigation Menu">
+                    <span class="text-xl font-black leading-none block">☰</span>
+                </button>
+                
+                <a href="#" onclick="resetSearchAndFilters(); return false;" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-black text-xl shadow-inner group-hover:scale-105 transition shrink-0">B</div>
+                    <div class="hidden sm:block">
+                        <h1 class="font-black text-base md:text-lg text-white tracking-wide leading-none">KISII CAMPUS <span class="text-emerald-400">BIASHARAHUB</span></h1>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mt-0.5">Digital Marketplace</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- FAR RIGHT: Search Bar & Category Dropdown -->
+            <div class="flex items-center gap-2 flex-1 max-w-md justify-end">
+                <!-- Category Dropdown Filter -->
+                <select id="type-filter" onchange="syncAndApplyFilters('header')" class="hidden md:block bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-emerald-400 focus:outline-none focus:border-emerald-500 transition cursor-pointer shrink-0">
+                    <option value="ALL">🌟 All Categories</option>
+                    <option value="new_item">🛍️ Brand New</option>
+                    <option value="second_hand">🔄 Second Hand</option>
+                    <option value="professional_service">🛠️ Services</option>
+                    <option value="for_hire">🔑 For Hire</option>
+                </select>
+
+                <!-- Interactive Search Input -->
+                <div class="relative w-full sm:w-64 md:w-72">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-sm">🔍</span>
+                    <input type="text" id="search-input" oninput="applyFilters()" placeholder="Search items, locations..." 
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs md:text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition shadow-inner">
+                </div>
+            </div>
+
         </div>
     </header>
 
-    <!-- MAIN DASHBOARD CONTENT -->
-    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-10">
+    <!-- 2. FAR LEFT SLIDE-OVER NAVIGATION DRAWER -->
+    <div id="drawer-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden transition-opacity" onclick="toggleNavDrawer(false)"></div>
+    
+    <aside id="nav-drawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-slate-900 border-r border-slate-800 z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-2xl overflow-y-auto">
+        
+        <div class="p-6 space-y-6">
+            <!-- Drawer Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold">☰</div>
+                    <div>
+                        <h2 class="font-extrabold text-base text-white tracking-wide uppercase leading-none">Navigation & Tools</h2>
+                        <span class="text-[10px] font-bold text-slate-400">Kisii Campus Portal</span>
+                    </div>
+                </div>
+                <button onclick="toggleNavDrawer(false)" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-950 hover:text-rose-400 text-slate-400 font-bold flex items-center justify-center transition border border-slate-700">✕</button>
+            </div>
+
+            <!-- Mobile Category Selector (In Drawer) -->
+            <div class="space-y-2 md:hidden bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <label class="block text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Select Category View</label>
+                <select id="drawer-type-filter" onchange="syncAndApplyFilters('drawer')" 
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500 transition cursor-pointer">
+                    <option value="ALL">🌟 All Categories (Show All)</option>
+                    <option value="new_item">🛍️ Brand New Items</option>
+                    <option value="second_hand">🔄 Second Hand Items</option>
+                    <option value="professional_service">🛠️ Professional Services</option>
+                    <option value="for_hire">🔑 Items For Hire</option>
+                </select>
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="space-y-2">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 px-1">Quick Actions</p>
+                
+                <a href="#action-buttons" onclick="toggleNavDrawer(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-200 font-bold text-sm border border-slate-700/60 transition">
+                    <span>➕</span> Post New Listing / Service
+                </a>
+                <a href="#" onclick="resetSearchAndFilters(); toggleNavDrawer(false); return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-200 font-bold text-sm border border-slate-700/60 transition">
+                    <span>🏠</span> Reset View & Explore Feed
+                </a>
+            </div>
+
+            <!-- INSTRUCTIONS ON HOW TO NAVIGATE (Clickable Accordion) -->
+            <div class="space-y-2">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 px-1">Help & Guidance</p>
+                
+                <button onclick="toggleInstructions()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-bold text-sm border border-emerald-500/30 transition text-left">
+                    <span class="flex items-center gap-3"><span>📖</span> How to Navigate Website</span>
+                    <span>▼</span>
+                </button>
+
+                <!-- Hidden Instructions Content -->
+                <div id="instructions-box" class="hidden bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 text-xs text-slate-300 leading-relaxed">
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-emerald-400">1. Using Top Search Bar</h4>
+                        <p class="text-slate-400">Type any item name or campus area directly into the top right search bar to instantly filter listings on your screen.</p>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-emerald-400">2. Horizontal Feeds</h4>
+                        <p class="text-slate-400">Listings are grouped horizontally. Swipe or scroll left/right across any category section to browse active posts.</p>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-emerald-400">3. Direct Chat</h4>
+                        <p class="text-slate-400">Clicking <strong class="text-white">"Chat Seller"</strong> launches WhatsApp with an automated message ready to send to the seller.</p>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-emerald-400">4. Posting Items</h4>
+                        <p class="text-slate-400">Select a category action button on the dashboard, enter item details, attach a photo, and publish directly.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS SECTION -->
+            <div class="space-y-2">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 px-1">Platform Settings</p>
+                
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-slate-400">Theme Preference</span>
+                        <span class="text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-800">Dark Mode Active</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-slate-400">Campus Gateway</span>
+                        <span class="text-slate-200">Kisii Main Campus</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-800">
+                        <span class="text-slate-400">Server Status</span>
+                        <span class="flex items-center gap-1.5 text-emerald-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online (v2.6)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="p-6 border-t border-slate-800 bg-slate-950 space-y-3">
+            <a href="https://wa.me/254710403679" target="_blank" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl text-xs transition border border-slate-700">
+                <span>💬</span> Contact Platform Support
+            </a>
+            <a href="/auth/logout" class="w-full flex items-center justify-center gap-2 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 font-bold py-2.5 rounded-xl text-xs transition border border-rose-900/50">
+                Log Out of Account
+            </a>
+        </div>
+    </aside>
+
+    <!-- 3. MAIN DASHBOARD CONTENT -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-8">
         
         <!-- POSTING CONTROLS & DYNAMIC FORM -->
         <section class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl">
-            <h2 class="text-lg font-bold text-slate-300 mb-4">What would you like to list today?</h2>
+            <h2 class="text-lg font-bold text-slate-200 mb-4">What would you like to list today?</h2>
             
             <!-- Dynamic Action Buttons -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="action-buttons">
@@ -48,31 +186,46 @@
                 </button>
             </div>
 
-            <!-- UNIFIED SECURE UPLOAD FORM (Hidden by default) -->
+            <!-- UNIFIED SECURE UPLOAD FORM -->
             <form id="posting-form" action="/listings/create" method="POST" enctype="multipart/form-data" class="mt-6 hidden bg-slate-950 p-6 rounded-xl border border-slate-800 space-y-5">
-                
                 <input type="hidden" id="input-listingType" name="listingType" value="">
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
                         <label for="input-title" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wide">Item Name / Service Title</label>
                         <input type="text" id="input-title" name="title" placeholder="e.g. Sony PlayStation 5 or Expert Plumber" required 
-                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition text-sm">
                     </div>
                     <div>
                         <label for="input-price" id="label-price" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wide">Price (KES)</label>
                         <input type="number" id="input-price" name="price" placeholder="e.g. 5000" required min="0" 
-                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition text-sm">
                     </div>
+                    
+                    <!-- CATEGORY DROPDOWN -->
                     <div>
                         <label for="input-category" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wide">Category / Niche</label>
-                        <input type="text" id="input-category" name="category" placeholder="e.g. Electronics, Salon, Construction" required 
-                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                        <select id="input-category" name="category" required 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition text-sm cursor-pointer">
+                            <option value="" disabled selected>-- Select a Category --</option>
+                            <option value="Electronics">Electronics & Gadgets</option>
+                            <option value="Computers & Phones">Computers & Phones</option>
+                            <option value="Fashion">Fashion & Apparel</option>
+                            <option value="Furniture">Furniture & Bedding</option>
+                            <option value="Kitchen Staff">Kitchen Staff & Utensils</option>
+                            <option value="Stationery & Books">Stationery & Books</option>
+                            <option value="Salon & Beauty">Salon & Beauty Services</option>
+                            <option value="Construction & Repair">Construction & Repair</option>
+                            <option value="Fast Food & Catering">Fast Food & Catering</option>
+                            <option value="Housing & Rooms">Housing & Rooms</option>
+                            <option value="Others">Others (General)</option>
+                        </select>
                     </div>
+
                     <div>
                         <label for="input-location" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wide">Pick-up / Work Location</label>
-                        <input type="text" id="input-location" name="location" placeholder="e.g. Kisumu CBD, Kondele" required 
-                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                        <input type="text" id="input-location" name="location" placeholder="e.g. Kisii CBD, Mjini, Campus Gate" required 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 transition text-sm">
                     </div>
                 </div>
 
@@ -89,50 +242,69 @@
         </section>
 
         <!-- HORIZONTAL SCROLLING FEEDS -->
-        <section class="space-y-12 pb-12">
-            <!-- Feed: Brand New -->
-            <div>
-                <h3 class="text-xl font-extrabold text-slate-200 mb-4 flex items-center gap-2">🛍️ Brand New Market</h3>
-                <div id="feed-new_item" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory"></div>
+        <section class="space-y-10 pb-12">
+            
+            <div id="section-new_item" class="feed-section transition-all duration-300">
+                <div class="flex justify-between items-end mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-200 flex items-center gap-2">🛍️ Brand New Market</h3>
+                    <span class="text-xs font-bold text-slate-500">Scroll horizontally &rarr;</span>
+                </div>
+                <div id="feed-new_item" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory min-h-[320px]"></div>
             </div>
 
-            <!-- Feed: Second Hand -->
-            <div>
-                <h3 class="text-xl font-extrabold text-slate-200 mb-4 flex items-center gap-2">🔄 Second Hand Deals</h3>
-                <div id="feed-second_hand" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory"></div>
+            <div id="section-second_hand" class="feed-section transition-all duration-300">
+                <div class="flex justify-between items-end mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-200 flex items-center gap-2">🔄 Second Hand Deals</h3>
+                    <span class="text-xs font-bold text-slate-500">Scroll horizontally &rarr;</span>
+                </div>
+                <div id="feed-second_hand" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory min-h-[320px]"></div>
             </div>
 
-            <!-- Feed: Professionals -->
-            <div>
-                <h3 class="text-xl font-extrabold text-slate-200 mb-4 flex items-center gap-2">🛠️ Local Professionals</h3>
-                <div id="feed-professional_service" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory"></div>
+            <div id="section-professional_service" class="feed-section transition-all duration-300">
+                <div class="flex justify-between items-end mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-200 flex items-center gap-2">🛠️ Local Professionals</h3>
+                    <span class="text-xs font-bold text-slate-500">Scroll horizontally &rarr;</span>
+                </div>
+                <div id="feed-professional_service" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory min-h-[320px]"></div>
             </div>
 
-            <!-- Feed: For Hire -->
-            <div>
-                <h3 class="text-xl font-extrabold text-slate-200 mb-4 flex items-center gap-2">🔑 Equipment For Hire</h3>
-                <div id="feed-for_hire" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory"></div>
+            <div id="section-for_hire" class="feed-section transition-all duration-300">
+                <div class="flex justify-between items-end mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-200 flex items-center gap-2">🔑 Equipment For Hire</h3>
+                    <span class="text-xs font-bold text-slate-500">Scroll horizontally &rarr;</span>
+                </div>
+                <div id="feed-for_hire" class="flex gap-5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory min-h-[320px]"></div>
             </div>
         </section>
 
-        <!-- FOOTER SECTION -->
-        <footer class="mt-12 pt-6 border-t border-slate-800 text-center space-y-2 pb-6">
-            <p class="text-slate-400 text-sm">Created by: <span class="text-emerald-400 font-bold">Lewis</span></p>
-            <div class="flex justify-center items-center gap-4 text-xs font-bold">
-                <!-- Formatted for Kenyan WhatsApp format -->
-                <a href="https://wa.me/254710403679" target="_blank" rel="noopener noreferrer" class="text-emerald-500 hover:text-emerald-300 transition flex items-center gap-1">
-                    <span>💬</span> WhatsApp: 0710403679
-                </a>
-                <span class="text-slate-700">|</span>
-                <a href="tel:0143899634" class="text-emerald-500 hover:text-emerald-300 transition flex items-center gap-1">
-                    <span>📞</span> Call me: 0143899634
-                </a>
-            </div>
-        </footer>
     </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="mt-auto pt-6 border-t border-slate-800 text-center space-y-2 pb-8 bg-slate-900/60">
+        <p class="text-slate-400 text-sm">Created by: <span class="text-emerald-400 font-bold">Lewis</span></p>
+        <div class="flex justify-center items-center gap-4 text-xs font-bold">
+            <a href="https://wa.me/254710403679" target="_blank" rel="noopener noreferrer" class="text-emerald-500 hover:text-emerald-300 transition flex items-center gap-1">
+                <span>💬</span> WhatsApp: 0710403679
+            </a>
+            <span class="text-slate-700">|</span>
+            <a href="tel:0143899634" class="text-emerald-500 hover:text-emerald-300 transition flex items-center gap-1">
+                <span>📞</span> Call me: 0143899634
+            </a>
+        </div>
+    </footer>
+
+    <!-- CLICK-TO-ZOOM IMAGE MODAL -->
+    <div id="zoom-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer" onclick="closeZoomModal()">
+        <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+            <button onclick="closeZoomModal()" class="absolute -top-12 right-0 text-white bg-slate-800 hover:bg-rose-600 border border-slate-700 w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center transition shadow-lg">✕</button>
+            <img id="zoom-modal-img" src="" alt="Enlarged view" class="max-h-[82vh] max-w-full rounded-2xl border border-slate-700 shadow-2xl object-contain cursor-default" onclick="event.stopPropagation()">
+            <p id="zoom-modal-title" class="mt-3 text-slate-300 font-bold text-sm bg-slate-900/80 px-4 py-1.5 rounded-full border border-slate-800"></p>
+        </div>
+    </div>
 
     <!-- CORE INTERACTION JAVASCRIPT -->
     <script>
+        let allListingsData = [];
         let currentActiveType = null;
         
         const form = document.getElementById('posting-form');
@@ -147,19 +319,41 @@
             'for_hire': '🔑 Post For Hire'
         };
 
+        // DRAWER CONTROLS (Slide from Left)
+        function toggleNavDrawer(open) {
+            const drawer = document.getElementById('nav-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            
+            if (open) {
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 200);
+            }
+        }
+
+        // INSTRUCTIONS ACCORDION
+        function toggleInstructions() {
+            const box = document.getElementById('instructions-box');
+            box.classList.toggle('hidden');
+        }
+
         function toggleForm(type, clickedBtn) {
             if (currentActiveType === type) {
                 closeForm();
                 return;
             }
-
             currentActiveType = type;
             hiddenTypeInput.value = type;
 
             buttons.forEach(btn => {
-                const btnType = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
-                btn.innerHTML = originalTextMap[btnType];
-                btn.className = "action-btn bg-slate-800 hover:bg-slate-700 py-3 px-4 rounded-xl font-bold border border-slate-700 text-slate-200 transition text-sm shadow-sm";
+                const match = btn.getAttribute('onclick').match(/'([^']+)'/);
+                if (match) {
+                    const btnType = match[1];
+                    btn.innerHTML = originalTextMap[btnType];
+                    btn.className = "action-btn bg-slate-800 hover:bg-slate-700 py-3 px-4 rounded-xl font-bold border border-slate-700 text-slate-200 transition text-sm shadow-sm";
+                }
             });
 
             clickedBtn.innerHTML = `❌ Cancel`;
@@ -183,94 +377,149 @@
             currentActiveType = null;
             
             buttons.forEach(btn => {
-                const btnType = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
-                btn.innerHTML = originalTextMap[btnType];
-                btn.className = "action-btn bg-slate-800 hover:bg-slate-700 py-3 px-4 rounded-xl font-bold border border-slate-700 text-slate-200 transition text-sm shadow-sm";
+                const match = btn.getAttribute('onclick').match(/'([^']+)'/);
+                if (match) {
+                    const btnType = match[1];
+                    btn.innerHTML = originalTextMap[btnType];
+                    btn.className = "action-btn bg-slate-800 hover:bg-slate-700 py-3 px-4 rounded-xl font-bold border border-slate-700 text-slate-200 transition text-sm shadow-sm";
+                }
             });
         }
 
         async function loadFeed() {
             try {
                 const response = await fetch('/listings/all');
-                const listings = await response.json();
-                
-                Object.keys(originalTextMap).forEach(type => {
-                    const feedContainer = document.getElementById(`feed-${type}`);
-                    if(feedContainer) feedContainer.innerHTML = '';
-                });
+                allListingsData = await response.json();
+                applyFilters();
+            } catch (err) {
+                console.error("Error loading feed:", err);
+            }
+        }
 
-                if (!listings || listings.length === 0) {
-                    Object.keys(originalTextMap).forEach(type => {
-                        document.getElementById(`feed-${type}`).innerHTML = `
-                            <p class="text-sm text-slate-500 italic py-4 w-full text-center border border-dashed border-slate-800 rounded-xl">
-                                No active listings in this category yet. Be the first to post!
-                            </p>`;
-                    });
+        // Keep header and drawer filter selects in sync
+        function syncAndApplyFilters(source) {
+            const headerSelect = document.getElementById('type-filter');
+            const drawerSelect = document.getElementById('drawer-type-filter');
+            
+            if (source === 'header' && drawerSelect) {
+                drawerSelect.value = headerSelect.value;
+            } else if (source === 'drawer' && headerSelect) {
+                headerSelect.value = drawerSelect.value;
+            }
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            const selectedType = document.getElementById('type-filter').value;
+
+            Object.keys(originalTextMap).forEach(type => {
+                const feedContainer = document.getElementById(`feed-${type}`);
+                if(feedContainer) feedContainer.innerHTML = '';
+            });
+
+            Object.keys(originalTextMap).forEach(type => {
+                const sectionEl = document.getElementById(`section-${type}`);
+                if (selectedType === 'ALL' || selectedType === type) {
+                    sectionEl.classList.remove('hidden');
+                } else {
+                    sectionEl.classList.add('hidden');
+                }
+            });
+
+            const filteredListings = allListingsData.filter(item => {
+                const matchesType = (selectedType === 'ALL') || (item.listingType === selectedType);
+                const titleMatch = (item.title || '').toLowerCase().includes(searchQuery);
+                const categoryMatch = (item.category || '').toLowerCase().includes(searchQuery);
+                const locationMatch = (item.location || '').toLowerCase().includes(searchQuery);
+                return matchesType && (titleMatch || categoryMatch || locationMatch);
+            });
+
+            Object.keys(originalTextMap).forEach(type => {
+                const container = document.getElementById(`feed-${type}`);
+                if (!container) return;
+
+                const itemsForType = filteredListings.filter(item => item.listingType === type);
+
+                if (itemsForType.length === 0) {
+                    container.innerHTML = `
+                        <p class="text-xs text-slate-500 italic py-8 w-full text-center border border-dashed border-slate-800 rounded-xl bg-slate-900/40">
+                            No active listings found in this category.
+                        </p>`;
                     return;
                 }
 
-                listings.forEach(item => {
-                    const container = document.getElementById(`feed-${item.listingType}`);
-                    if (!container) return;
-
+                itemsForType.forEach(item => {
                     const card = document.createElement('div');
-                    card.className = "snap-start bg-slate-900 border border-slate-800 rounded-xl p-4 w-64 flex-shrink-0 flex flex-col justify-between shadow-lg relative group transition hover:border-slate-700";
+                    card.className = "snap-start bg-slate-900 border border-slate-800 rounded-xl overflow-hidden w-64 flex-shrink-0 flex flex-col justify-between shadow-lg relative group transition hover:border-slate-700";
                     
                     const imageSource = item.imagePath ? item.imagePath : 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&q=80&w=400';
+                    const fallbackImg = 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&q=80&w=400';
 
-                    // === DYNAMIC WHATSAPP LOGIC ===
-                    // Determine the right word based on category
                     const typeWord = (item.listingType === 'professional_service' || item.listingType === 'for_hire') ? 'service' : 'item';
-                    
-                    // Build the exact message and URL encode it so it safely passes through the web
                     const rawMessage = `Hey... I saw your ${typeWord} (${item.title}). Is it still available?`;
-                    const encodedMessage = encodeURIComponent(rawMessage);
-                    const whatsappLink = `https://wa.me/${item.phone}?text=${encodedMessage}`;
-                    // ==============================
+                    const whatsappLink = `https://wa.me/${item.phone}?text=${encodeURIComponent(rawMessage)}`;
 
                     card.innerHTML = `
                         <div>
-                            <div class="w-full h-40 rounded-lg bg-slate-950 overflow-hidden mb-3 border border-slate-800">
-                                <img src="${imageSource}" alt="${item.title}" class="w-full h-full object-cover">
+                            <div class="w-full h-52 bg-slate-950 overflow-hidden relative cursor-pointer" onclick="openZoomModal('${imageSource}', '${item.title.replace(/'/g, "\\'")}')">
+                                <img src="${imageSource}" alt="${item.title}" 
+                                     onerror="this.onerror=null; this.src='${fallbackImg}';" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <span class="absolute bottom-2 left-2 text-[10px] font-black uppercase bg-slate-950/80 backdrop-blur border border-slate-700 text-emerald-400 px-2 py-0.5 rounded tracking-wider shadow">
+                                    ${item.category || 'General'}
+                                </span>
                             </div>
                             
-                            <span class="text-[10px] font-black uppercase bg-emerald-950/30 border border-emerald-900/50 text-emerald-400 px-2 py-1 rounded-md tracking-wider">
-                                ${item.category}
-                            </span>
-                            
-                            <h4 class="text-md font-bold mt-2 text-slate-100 truncate" title="${item.title}">${item.title}</h4>
-                            <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                                <span>📍</span> <span class="truncate">${item.location}</span>
-                            </p>
-                            <p class="text-emerald-400 font-extrabold mt-2 text-lg">KES ${item.price.toLocaleString()}</p>
+                            <div class="p-3">
+                                <h4 class="text-sm font-bold text-slate-100 truncate" title="${item.title}">${item.title}</h4>
+                                <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+                                    <span>📍</span> <span class="truncate">${item.location}</span>
+                                </p>
+                                <p class="text-emerald-400 font-extrabold mt-1 text-base leading-tight">KES ${Number(item.price || 0).toLocaleString()}</p>
+                            </div>
                         </div>
 
-                        <div class="mt-4 pt-3 border-t border-slate-800 flex gap-2">
-                            <!-- Injected dynamic whatsappLink here -->
+                        <div class="p-3 pt-0 flex gap-2">
                             <a href="${whatsappLink}" target="_blank" rel="noopener noreferrer" 
-                               class="flex-1 text-center bg-emerald-500 hover:bg-emerald-600 text-slate-950 py-2 rounded-lg text-xs font-black transition active:scale-95">
+                               class="flex-1 text-center bg-emerald-500 hover:bg-emerald-600 text-slate-950 py-2 rounded-lg text-xs font-black transition active:scale-95 shadow">
                                 Chat Seller
                             </a>
-                            
-                            <button onclick="deleteListing('${item._id}')" title="Delete Listing" 
-                               class="bg-slate-800 hover:bg-rose-950 hover:text-rose-400 hover:border-rose-900 text-slate-400 border border-slate-700 px-3 py-2 rounded-lg text-sm transition active:scale-95">
+                            <button onclick="deleteListing('${item._id || item.id}')" title="Delete Listing" 
+                               class="bg-slate-800 hover:bg-rose-950 hover:text-rose-400 hover:border-rose-900 text-slate-400 border border-slate-700 px-3 py-2 rounded-lg text-xs transition active:scale-95">
                                 🗑️
                             </button>
                         </div>
                     `;
                     container.appendChild(card);
                 });
+            });
+        }
 
-            } catch (err) {
-                console.error("Error loading feed:", err);
+        function resetSearchAndFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('type-filter').value = 'ALL';
+            if (document.getElementById('drawer-type-filter')) {
+                document.getElementById('drawer-type-filter').value = 'ALL';
             }
+            applyFilters();
+        }
+
+        function openZoomModal(src, title) {
+            document.getElementById('zoom-modal-img').src = src;
+            document.getElementById('zoom-modal-title').innerText = title || '';
+            document.getElementById('zoom-modal').classList.remove('hidden');
+        }
+
+        function closeZoomModal() {
+            document.getElementById('zoom-modal').classList.add('hidden');
+            document.getElementById('zoom-modal-img').src = '';
         }
 
         async function deleteListing(id) {
             if(confirm("Are you sure you want to permanently delete this listing?")) {
                 try {
                     const response = await fetch(`/listings/delete/${id}`, { method: 'DELETE' });
-                    
                     if(response.ok) {
                         loadFeed();
                     } else if (response.status === 401) {
@@ -288,4 +537,3 @@
     </script>
 </body>
 </html>
-

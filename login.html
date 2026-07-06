@@ -26,7 +26,7 @@
             </button>
         </div>
 
-        <form id="login-form" action="/auth/login" method="POST" class="space-y-5">
+        <form id="login-form" class="space-y-5">
             <div>
                 <label for="login-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Phone Number</label>
                 <input type="tel" id="login-phone" name="phone" placeholder="e.g. 0712345678" required 
@@ -43,16 +43,17 @@
             </button>
         </form>
 
-        <form id="register-form" action="/auth/register" method="POST" class="space-y-5 hidden">
+        <form id="register-form" class="space-y-5 hidden">
             <div>
                 <label for="reg-name" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Full Name</label>
                 <input type="text" id="reg-name" name="name" placeholder="John Doe" 
                     class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
             </div>
             <div>
-                <label for="reg-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">M-Pesa Registered Phone</label>
+                <label for="reg-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">M-Pesa &amp; WhatsApp Registered Phone</label>
                 <input type="tel" id="reg-phone" name="phone" placeholder="e.g. 0712345678" 
                     class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
+                <span class="text-[10px] text-slate-500 block mt-1">Must be active on both services for payments and buyer routing.</span>
             </div>
             <div>
                 <label for="reg-password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Create Password</label>
@@ -77,34 +78,76 @@
             const tabRegister = document.getElementById('tab-register');
             
             if (showRegister) {
-                // Show Register Form
                 loginForm.classList.add('hidden');
                 registerForm.classList.remove('hidden');
                 subtitle.innerText = "Join thousands of local businesses & freelancers";
                 
-                // Adjust Active Tab Colors
                 tabRegister.className = "py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
                 tabLogin.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
                 
-                // Set HTML5 field requirements dynamically
                 registerForm.querySelectorAll('input').forEach(input => input.required = true);
                 loginForm.querySelectorAll('input').forEach(input => input.required = false);
             } else {
-                // Show Login Form
                 registerForm.classList.add('hidden');
                 loginForm.classList.remove('hidden');
                 subtitle.innerText = "Access your local digital marketplace";
                 
-                // Adjust Active Tab Colors
                 tabLogin.className = "py-2.5 rounded-lg text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
                 tabRegister.className = "py-2.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
                 
-                // Set HTML5 field requirements dynamically
                 loginForm.querySelectorAll('input').forEach(input => input.required = true);
                 registerForm.querySelectorAll('input').forEach(input => input.required = false);
             }
         }
+
+        // Handle Login Submission via JavaScript Fetch API
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new URLSearchParams(new FormData(this));
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    window.location.href = '/market';
+                } else {
+                    const text = await response.text();
+                    alert(text || "Invalid phone number or password. Please try again.");
+                }
+            } catch (error) {
+                console.error('Error during login:', error);
+                alert("Network error. Please try again later.");
+            }
+        });
+
+        // Handle Register Submission via JavaScript Fetch API
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new URLSearchParams(new FormData(this));
+
+            try {
+                const response = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert("Registration successful! Redirecting to market...");
+                    window.location.href = '/market';
+                } else {
+                    const text = await response.text();
+                    alert(text || "Phone number already registered or input data is invalid.");
+                }
+            } catch (error) {
+                console.error('Error during registration:', error);
+                alert("Network error. Please try again later.");
+            }
+        });
     </script>
 </body>
 </html>
-
